@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoofy Beverages - Sales & Inventory (Final, Secured Reset)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS STYLES --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+
+        .header {
+            background-color: #fff;
+            padding: 10px 30px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-login {
+            background: none;
+            border: 1px solid #ccc;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .title-bar {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .title-bar h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .title-bar p {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+
+        .export-note {
+            position: absolute;
+            top: 0;
+            right: 0;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .inventory-section {
+            flex: 2;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .product-detail-section {
+            flex: 1;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .inventory-section h2, .product-detail-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .inventory-section p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .sales-summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .total-sales {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .total-sales strong {
+            font-weight: 700;
+            color: #000;
+        }
+
+        /* Income Filter Style */
+        #income-filter {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-export-csv {
+            background-color: #17a2b8;
+            color: #fff;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        .btn-export-csv:hover { background-color: #138496; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .btn-danger:hover { background-color: #c82333; }
+
+        .btn-action-detail {
+            background-color: #007bff; 
+            color: #fff;
+            margin-right: 5px;
+        }
+
+        .btn-action-batch {
+            background-color: #ffc107;
+            color: #333;
+            margin-right: 5px;
+        }
+
+        .btn-action-del {
+            background-color: #dc3545;
+            color: #fff;
+        }
+        
+        /* Detail History Filter Styles */
+        .history-filter-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap; 
+        }
+        .history-filter-group .btn {
+            padding: 6px 12px;
+            background-color: #e9ecef;
+            color: #495057;
+            white-space: nowrap; 
+            flex-shrink: 0;
+        }
+        .history-filter-group .btn.active {
+            background-color: #007bff;
+            color: #fff;
+        }
+        .history-filter-group input[type="date"] {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            flex-grow: 1;
+            min-width: 120px;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+        }
+        .history-list li {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .history-list strong {
+            color: #333;
+        }
+        .btn-invoice {
+            background-color: #28a745;
+            color: #fff;
+            margin-left: 10px;
+            padding: 6px 10px;
+        }
+        .btn-invoice:hover { background-color: #1e7e34; }
+
+        .footer-note {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 30px;
+            padding: 10px 0;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .inventory-table th, .inventory-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .inventory-table th {
+            background-color: #f8f8f8;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #007bff;
+            cursor: pointer;
+        }
+        
+        .product-row[data-sku] {
+            cursor: default; 
+        }
+
+        .inventory-table td:last-child {
+            white-space: nowrap;
+        }
+        
+        .quick-tips {
+            background-color: #f0f8ff;
+            border: 1px solid #b3e0ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 30px;
+        }
+
+        .quick-tips h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #007bff;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="btn btn-login">Login</button>
+    </div>
+
+    <div class="container">
+        <div class="title-bar">
+            <h1>Zoofy Beverages — Production & Sales</h1>
+            <p>1 case = 30 bottles. Sales are editable. Add products — batches — sales.</p>
+            <p class="export-note">LocalStorage only + Export JSON for backup</p>
+        </div>
+
+        <div class="main-content">
+            <div class="inventory-section">
+                <h2>Products</h2>
+                <p>Manage products, batches and sales</p>
+
+                <div class="sales-summary">
+                    <span class="total-sales" id="total-sales">Total Sales: **₹0.00**</span>
+                    
+                    <select id="income-filter">
+                        <option value="all">All Time</option>
+                        <option value="30">Last 30 Days</option>
+                        <option value="7">Last 7 Days</option>
+                        <option value="custom">Custom Days Lookback</option>
+                    </select>
+
+                    <button class="btn btn-export-csv" id="export-data">Export Data</button>
+                    <button class="btn btn-primary" id="add-product-btn">+ Product</button>
+                    <button class="btn btn-danger" id="reset-data">Reset All Data</button>
+                </div>
+
+                <div class="search-filter-bar">
+                    <input type="text" placeholder="Search SKU or name" class="search-input">
+                    <select class="all-filter">
+                        <option>All</option>
+                    </select>
+                </div>
+
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Name</th>
+                            <th>Total Cases</th>
+                            <th>Current Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-body">
+                        </tbody>
+                </table>
+
+                <div class="quick-tips">
+                    <h3>Quick Tips</h3>
+                    <ul>
+                        <li>The **Total Sales** filter now includes a **Custom Days Lookback** option for flexible reporting.</li>
+                        <li>The **Product Details History** filter allows specific day filtering (**Today, Yesterday, Custom Date Picker**).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="product-detail-section" id="detail-panel">
+                <h2>Product Details</h2>
+                <p class="no-selection-text">Click a **Product Name** or **Details** button to view history and record sales.</p>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            Features: cases — units conversion (30), editable sales history, MFG date, current stock, total sales and exportable sales report.
+        </div>
+    </div>
+
+    <script>
+        const INVENTORY_KEY = 'zoofy_beverages_inventory';
+        const SALES_KEY = 'zoofy_beverages_sales';
+        const BATCH_KEY = 'zoofy_beverages_batches';
+        const BOTTLES_PER_CASE = 30;
+        const inventoryBody = document.getElementById('inventory-body');
+        const totalSalesElement = document.getElementById('total-sales');
+        const detailPanel = document.getElementById('detail-panel');
+        const incomeFilter = document.getElementById('income-filter');
+
+        // --- Date Utility Functions ---
+        
+        // Formats a date object to YYYY-MM-DD string
+        function formatDateToISO(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        
+        function getDateString(offsetDays = 0) {
+            const date = new Date();
+            date.setDate(date.getDate() + offsetDays);
+            return formatDateToISO(date);
+        }
+
+        // --- 1. DATA LOADING/SAVING ---
+
+        function safeParse(key) {
+             try {
+                const storedData = localStorage.getItem(key);
+                return storedData ? JSON.parse(storedData) : [];
+            } catch (e) {
+                console.error(`Could not load data for key ${key} from Local Storage.`, e);
+                return [];
+            }
+        }
+        
+        function loadProducts() {
+            const products = safeParse(INVENTORY_KEY);
+            if (products.length === 0) {
+                 return [{ sku: 'ZF-001', name: 'Grape', totalCases: 15, currentStock: 450 }];
+            }
+            return products;
+        }
+
+        function loadSales() { return safeParse(SALES_KEY); }
+        function loadBatches() { return safeParse(BATCH_KEY); }
+
+        function saveProducts(products) {
+            localStorage.setItem(INVENTORY_KEY, JSON.stringify(products));
+            renderTable(products);
+        }
+
+        function saveSales(sales) {
+            localStorage.setItem(SALES_KEY, JSON.stringify(sales));
+            updateTotalSales(incomeFilter.value); 
+        }
+        
+        function saveBatches(batches) {
+            localStorage.setItem(BATCH_KEY, JSON.stringify(batches));
+        }
+
+        // --- 2. SALES CALCULATION ---
+
+        function updateTotalSales(filterPeriod) {
+            const sales = loadSales();
+            let startDate = null;
+            let filterLabel = "All Time";
+            let days = 0; 
+
+            if (filterPeriod !== 'all') {
+                days = parseInt(filterPeriod);
+                if (!isNaN(days) && days > 0) {
+                    startDate = new Date();
+                    startDate.setDate(startDate.getDate() - days);
+                    filterLabel = `Last ${days} Days`;
+                }
+            }
+            
+            const filteredSales = sales.filter(sale => {
+                if (!startDate) return true;
+                const saleDate = new Date(sale.timestamp);
+                return !isNaN(saleDate.getTime()) && saleDate >= startDate; 
+            });
+
+            const total = filteredSales.reduce((sum, sale) => {
+                const revenue = parseFloat(sale.totalRevenue) || 0;
+                return sum + revenue;
+            }, 0);
+            
+            const formattedTotal = total.toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
+            
+            totalSalesElement.innerHTML = `Total Sales (${filterLabel}): **${formattedTotal}**`;
+
+            // Handle display update for custom filter
+            const customOption = document.querySelector('#income-filter option[value="custom"]');
+            if (days > 0 && filterPeriod === String(days)) {
+                if (customOption) {
+                     customOption.textContent = `Last ${days} Days (Custom)`;
+                     incomeFilter.value = 'custom';
+                }
+            } else if (customOption) {
+                 // Reset custom option text if a default filter is active
+                 customOption.textContent = 'Custom Days Lookback';
+                 // If the calculated filterPeriod is one of the fixed options, set the value correctly
+                 if (['30', '7', 'all'].includes(filterPeriod)) {
+                     incomeFilter.value = filterPeriod;
+                 }
+            }
+        }
+
+        // --- 3. RENDERING & EVENTS ---
+
+        function renderTable(products) {
+            inventoryBody.innerHTML = '';
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.classList.add('product-row');
+                row.setAttribute('data-sku', product.sku);
+                row.innerHTML = `
+                    <td>${product.sku}</td>
+                    <td class="product-name">${product.name}</td>
+                    <td>${product.totalCases}</td>
+                    <td>${product.currentStock}</td>
+                    <td>
+                        <button class="btn btn-action-detail" data-action="detail">Details/Sale</button>
+                        <button class="btn btn-action-batch" data-action="batch">+Batch</button>
+                        <button class="btn btn-action-del" data-action="delete">Del</button>
+                    </td>
+                `;
+                inventoryBody.appendChild(row);
+            });
+            attachEventListeners();
+        }
+
+        function attachEventListeners() {
+            inventoryBody.onclick = function(event) {
+                const target = event.target;
+                const row = target.closest('.product-row');
+                if (!row) return;
+
+                const sku = row.getAttribute('data-sku');
+                const nameElement = row.querySelector('.product-name');
+                const name = nameElement ? nameElement.textContent : 'Unknown Product';
+                const action = target.getAttribute('data-action');
+
+                if (action === 'delete') {
+                    handleDelete(sku, name, row);
+                } else if (action === 'detail') {
+                    showProductDetails(sku, name, 'all'); 
+                } else if (action === 'batch') {
+                    handleBatch(sku, name);
+                }
+            };
+            
+            document.querySelectorAll('.product-name').forEach(nameElement => {
+                nameElement.addEventListener('click', (event) => {
+                    const row = event.target.closest('.product-row');
+                    const sku = row.getAttribute('data-sku');
+                    const name = row.textContent;
+                    showProductDetails(sku, name, 'all'); 
+                });
+            });
+
+            document.getElementById('add-product-btn').onclick = handleAddProduct;
+            document.getElementById('export-data').onclick = handleExport; 
+            document.getElementById('reset-data').onclick = handleResetData; // RESET CALL
+
+            incomeFilter.onchange = (event) => {
+                const value = event.target.value;
+                if (value === 'custom') {
+                    let days = prompt("Enter the number of days to look back for the total sales calculation (e.g., 60):");
+                    days = parseInt(days);
+                    if (!isNaN(days) && days > 0) {
+                        updateTotalSales(String(days)); 
+                    } else {
+                        alert("Invalid number of days. Reverting to All Time.");
+                        event.target.value = 'all'; 
+                        updateTotalSales('all');
+                    }
+                } else {
+                    updateTotalSales(value);
+                }
+            };
+        }
+
+        // --- 4. DETAILS AND HISTORY RENDERING ---
+
+        window.showProductDetails = function(sku, name, dateFilter = 'all') {
+            
+            let filterDateStr = '';
+            let filterLabel = 'All Time';
+
+            if (dateFilter === 'today') {
+                filterDateStr = getDateString(0);
+                filterLabel = 'Today';
+            } else if (dateFilter === 'yesterday') {
+                filterDateStr = getDateString(-1);
+                filterLabel = 'Yesterday';
+            } else if (dateFilter !== 'all' && dateFilter.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                 filterDateStr = dateFilter;
+                 filterLabel = filterDateStr;
+            }
+
+            const allBatches = loadBatches().filter(b => b.productSku === sku);
+            const allSales = loadSales().filter(s => s.productSku === sku).reverse(); 
+            
+            // Apply filtering logic
+            const batches = allBatches.filter(b => {
+                if (dateFilter === 'all') return true;
+                const batchDate = new Date(b.timestamp || 0).toISOString().split('T')[0];
+                return batchDate === filterDateStr;
+            });
+            
+            const sales = allSales.filter(s => {
+                if (dateFilter === 'all') return true;
+                const saleDate = new Date(s.timestamp || 0).toISOString().split('T')[0];
+                return saleDate === filterDateStr; 
+            });
+            
+            const product = loadProducts().find(p => p.sku === sku);
+            const currentStockUnits = product ? (parseFloat(product.currentStock) || 0) : 0;
+            const currentStockCases = Math.floor(currentStockUnits / BOTTLES_PER_CASE);
+
+            let batchHistoryHTML = batches.length === 0 ? 
+                `<p>No manufacturing history recorded for ${filterLabel}.</p>` :
+                '<ul class="history-list">' + 
+                batches.map(b => {
+                    const date = new Date(b.timestamp || Date.now()).toLocaleDateString('en-IN');
+                    return `
+                        <li>
+                            Manufactured: <strong>${b.cases || 0} cases (${b.units || 0} units)</strong> on ${date}
+                        </li>
+                    `;
+                }).join('') +
+                '</ul>';
+                
+            let salesHistoryHTML = sales.length === 0 ? 
+                `<p>No sales recorded for ${filterLabel}.</p>` :
+                '<ul class="history-list">' + 
+                sales.map(s => {
+                    const date = new Date(s.timestamp || Date.now()).toLocaleDateString('en-IN');
+                    const revenue = (parseFloat(s.totalRevenue) || 0).toFixed(2);
+                    return `
+                        <li>
+                            Sold to: <strong>${s.buyerShopName || 'N/A'}</strong> (${s.buyerPhone || 'N/A'})<br>
+                            Items: ${s.casesSold || 0} cases of ${name}<br>
+                            Revenue: ₹${revenue} on ${date}
+                            <button class="btn btn-invoice" onclick="sendWhatsAppInvoice('${s.id}')">Send via WhatsApp</button>
+                        </li>
+                    `;
+                }).join('') +
+                '</ul>';
+                
+            // Set max date for the date picker to today
+            const maxDateToday = getDateString(0);
+            
+            detailPanel.innerHTML = `
+                <h2>${name} Details (${sku})</h2>
+                <p>Current Stock: <strong>${currentStockUnits} units</strong> (${currentStockCases} cases)</p>
+                <hr>
+                
+                <h3>Record New Sale</h3>
+                <button class="btn btn-action-detail" onclick="promptRecordSale('${sku}', '${name}')">Record Sale (in Cases)</button>
+                <hr>
+                
+                <h3>History Filter (${filterLabel})</h3>
+                <div class="history-filter-group">
+                    <button class="btn ${dateFilter === 'all' ? 'active' : ''}" onclick="showProductDetails('${sku}', '${name}', 'all')">All Time</button>
+                    <button class="btn ${dateFilter === 'today' ? 'active' : ''}" onclick="showProductDetails('${sku}', '${name}', 'today')">Today</button>
+                    <button class="btn ${dateFilter === 'yesterday' ? 'active' : ''}" onclick="showProductDetails('${sku}', '${name}', 'yesterday')">Yesterday</button>
+                    <input type="date" id="custom-date-picker" max="${maxDateToday}" onchange="showProductDetails('${sku}', '${name}', this.value)">
+                </div>
+
+                <h3>Sales History</h3>
+                ${salesHistoryHTML}
+
+                <h3>Manufacturing History</h3>
+                ${batchHistoryHTML}
+            `;
+            
+            // Set the custom date picker value if a specific date was selected
+            if (dateFilter !== 'all' && dateFilter !== 'today' && dateFilter !== 'yesterday') {
+                document.getElementById('custom-date-picker').value = filterDateStr;
+            }
+        }
+
+        // --- 5. INVOICE GENERATION (WhatsApp Link) ---
+
+        window.sendWhatsAppInvoice = function(saleId) {
+            const sales = loadSales();
+            const sale = sales.find(s => s.id == saleId);
+            
+            if (!sale) {
+                alert("Error: Sale record not found.");
+                return;
+            }
+
+            const productName = loadProducts().find(p => p.sku === sale.productSku)?.name || "Unknown Product";
+            
+            const date = new Date(sale.timestamp || Date.now()).toLocaleDateString('en-IN');
+            const totalRevenue = (parseFloat(sale.totalRevenue) || 0).toFixed(2);
+            const buyerPhone = sale.buyerPhone || '';
+
+            const invoiceText = `
+*--- ZOOFY BEVERAGES INVOICE ---*
+
+*Invoice Date*: ${date}
+*Invoice No.*: ${sale.id}
+
+*Buyer Details*:
+Shop Name: ${sale.buyerShopName || 'N/A'}
+
+*Purchase Details*:
+Product: ${productName} (${sale.productSku})
+Cases Sold: ${sale.casesSold || 0} cases
+Units Sold: ${sale.quantity || 0} bottles
+Price per Bottle: ₹${(parseFloat(sale.pricePerUnit) || 0).toFixed(2)}
+
+*Total Amount Due*: *₹${totalRevenue}*
+
+Thank you for your business!
+---
+`;
+            
+            const encodedText = encodeURIComponent(invoiceText.trim());
+            let whatsappUrl = `https://wa.me/`;
+            
+            if (buyerPhone && buyerPhone !== 'N/A') {
+                whatsappUrl += `${buyerPhone}?text=${encodedText}`;
+                alert(`Redirecting to WhatsApp for ${sale.buyerShopName}. Check your pop-up blocker if it doesn't open.`);
+            } else {
+                whatsappUrl = `https://wa.me/?text=${encodedText}`;
+                alert(`Phone number is missing. Opening WhatsApp for you to select the contact.`);
+            }
+
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // --- 6. UTILITY FUNCTIONS (Updated handleResetData) ---
+        
+        function handleResetData() {
+            const requiredCode = '1913';
+            const userCode = prompt("WARNING: To PERMANENTLY delete ALL inventory, sales, and batch data, please enter the security code:");
+
+            if (userCode === requiredCode) {
+                if (confirm("CODE ACCEPTED. Are you ABSOLUTELY sure you want to proceed? This action cannot be undone.")) {
+                    localStorage.removeItem(INVENTORY_KEY);
+                    localStorage.removeItem(SALES_KEY);
+                    localStorage.removeItem(BATCH_KEY);
+                    alert("Data reset complete. Reloading the system with default product.");
+                    window.location.reload(); 
+                } else {
+                    alert("Reset cancelled by user.");
+                }
+            } else if (userCode !== null) {
+                alert("Incorrect security code. Data reset cancelled.");
+            }
+        }
+        
+        // Helper function to get the currently active filter value from the detail panel
+        function getCurrentDetailFilter() {
+            const currentFilterElement = detailPanel.querySelector('.history-filter-group .btn.active');
+            const customDatePicker = document.getElementById('custom-date-picker');
+            
+            let currentFilter = 'all';
+            if (currentFilterElement) {
+                const match = currentFilterElement.getAttribute('onclick').match(/'(.*?)'/);
+                if (match && match[1]) {
+                    currentFilter = match[1];
+                }
+            } else if (customDatePicker && customDatePicker.value) {
+                currentFilter = customDatePicker.value;
+            }
+            return currentFilter;
+        }
+
+        window.promptRecordSale = function(sku, name) {
+            const currentStockUnits = getUnits(sku);
+            const currentStockCases = Math.floor(currentStockUnits / BOTTLES_PER_CASE);
+            
+            if (currentStockUnits <= 0) {
+                 alert(`Error: ${name} is out of stock (0 units). Add a new batch before recording a sale.`);
+                 return;
+            }
+            
+            let quantityCases = prompt(`Record Sale for ${name} (Stock: ${currentStockCases} cases / ${currentStockUnits} units).\nEnter QUANTITY (in CASES) sold:`);
+            quantityCases = parseInt(quantityCases);
+            
+            if (isNaN(quantityCases) || quantityCases <= 0) {
+                alert("Sale cancelled: Please enter a valid number of cases sold.");
+                return;
+            }
+
+            let pricePerUnit = prompt(`Enter PRICE per unit (bottle) for this sale:`);
+            pricePerUnit = parseFloat(pricePerUnit);
+
+            if (isNaN(pricePerUnit) || pricePerUnit <= 0) {
+                 alert("Sale cancelled: Please enter a valid price per unit.");
+                return;
+            }
+
+            let buyerShopName = prompt("Enter BUYER's SHOP NAME (required):");
+            if (!buyerShopName || buyerShopName.trim() === "") {
+                alert("Sale cancelled: Buyer Shop Name is required.");
+                return;
+            }
+            
+            let buyerPhone = prompt("Enter BUYER's PHONE NUMBER (e.g., +91XXXXXXXXXX):");
+            if (!buyerPhone) {
+                buyerPhone = "N/A";
+            }
+            
+            const quantityUnits = quantityCases * BOTTLES_PER_CASE;
+            const totalRevenue = quantityUnits * pricePerUnit;
+            
+            let products = loadProducts();
+            const productIndex = products.findIndex(p => p.sku === sku);
+            
+            if (productIndex !== -1) {
+                if (products[productIndex].currentStock < quantityUnits) {
+                     alert(`Error: Cannot sell ${quantityCases} cases. Only ${products[productIndex].currentStock} units are in stock.`);
+                    return;
+                }
+                products[productIndex].currentStock -= quantityUnits;
+                products[productIndex].totalCases -= quantityCases;
+                saveProducts(products); 
+
+                const sales = loadSales();
+                const newSale = {
+                    id: Date.now(), 
+                    productSku: sku,
+                    casesSold: quantityCases,
+                    quantity: quantityUnits,
+                    pricePerUnit: pricePerUnit,
+                    totalRevenue: totalRevenue, 
+                    buyerShopName: buyerShopName, 
+                    buyerPhone: buyerPhone,      
+                    timestamp: new Date().toISOString()
+                };
+                sales.push(newSale);
+                saveSales(sales); 
+
+                alert(`Sale recorded! Sold ${quantityCases} cases to ${buyerShopName} for ₹${totalRevenue.toFixed(2)}.`);
+                showProductDetails(sku, name, getCurrentDetailFilter()); 
+            }
+        }
+        
+        function handleBatch(sku, name) {
+            let cases = prompt(`Enter number of CASES produced for ${name} (1 case = ${BOTTLES_PER_CASE} bottles):`);
+            cases = parseInt(cases);
+            
+            if (isNaN(cases) || cases <= 0) {
+                alert("Please enter a valid number of cases.");
+                return;
+            }
+
+            const units = cases * BOTTLES_PER_CASE;
+            let products = loadProducts();
+            const productIndex = products.findIndex(p => p.sku === sku);
+
+            if (productIndex !== -1) {
+                products[productIndex].totalCases = (products[productIndex].totalCases || 0) + cases;
+                products[productIndex].currentStock = (products[productIndex].currentStock || 0) + units;
+                saveProducts(products);
+
+                const batches = loadBatches();
+                const newBatch = {
+                    id: Date.now(),
+                    productSku: sku,
+                    cases: cases,
+                    units: units,
+                    timestamp: new Date().toISOString()
+                };
+                batches.push(newBatch);
+                saveBatches(batches);
+
+                alert(`Added ${cases} cases (${units} units) to ${name}.`);
+                if (document.getElementById('detail-panel').innerHTML.includes(sku)) {
+                    showProductDetails(sku, name, getCurrentDetailFilter());
+                }
+            }
+        }
+        
+        function handleAddProduct() {
+            let newName = prompt("Enter the name for the new product (e.g., Mango):");
+            if (newName) {
+                const products = loadProducts();
+                let maxNum = products.reduce((max, p) => {
+                    const num = parseInt(p.sku.replace('ZF-', '')) || 0;
+                    return Math.max(max, num);
+                }, 0);
+                const newSku = 'ZF-' + (maxNum + 1).toString().padStart(3, '0');
+                
+                const newProduct = {
+                    sku: newSku,
+                    name: newName,
+                    totalCases: 0,
+                    currentStock: 0 
+                };
+                products.push(newProduct);
+                saveProducts(products);
+                alert(`Product "${newName}" added successfully!`);
+            }
+        }
+
+        function handleDelete(sku, name, row) {
+            if (confirm(`Are you sure you want to delete the product "${name}" (SKU: ${sku})? This will NOT delete sales/batch history.`)) {
+                let products = loadProducts();
+                products = products.filter(p => p.sku !== sku);
+                saveProducts(products);
+                alert(`Product "${name}" deleted.`);
+                detailPanel.innerHTML = '<h2>Product Details</h2><p class="no-selection-text">No product selected.</p>';
+            }
+        }
+
+        function getUnits(sku) {
+             const products = loadProducts();
+             const product = products.find(p => p.sku === sku);
+             return product ? (parseFloat(product.currentStock) || 0) : 0;
+        }
+        
+        function downloadFile(dataStr, filename) {
+             const downloadAnchorNode = document.createElement('a');
+             downloadAnchorNode.setAttribute("href", dataStr);
+             downloadAnchorNode.setAttribute("download", filename);
+             document.body.appendChild(downloadAnchorNode);
+             downloadAnchorNode.click();
+             downloadAnchorNode.remove();
+        }
+
+        // --- Export function ---
+        function handleExport() {
+            const choice = prompt(
+                "Select Data to Export:\n" +
+                "1. Inventory Summary (CSV)\n" +
+                "2. Sales History (CSV)\n" +
+                "3. Batch/MFG History (CSV)\n" +
+                "4. All Data (JSON)\n\n" +
+                "Enter option number (1, 2, 3, or 4):"
+            );
+
+            if (!choice) return;
+            
+            const products = loadProducts();
+            const sales = loadSales();
+            const batches = loadBatches();
+            let dataStr, filename;
+            
+            function escapeCSV(value) {
+                if (value === null || value === undefined) return '';
+                let str = String(value).replace(/"/g, '""');
+                if (str.includes(',') || str.includes('\n') || str.includes('"')) {
+                    return `"${str}"`;
+                }
+                return str;
+            }
+
+            switch (choice.trim()) {
+                case '1':
+                    const invHeader = ["SKU", "Name", "Total Cases Produced", "Current Stock (Units)"].map(escapeCSV).join(",") + "\n";
+                    const invRows = products.map(p => [p.sku, p.name, p.totalCases, p.currentStock].map(escapeCSV).join(",")).join("\n");
+                    dataStr = "data:text/csv;charset=utf-8," + encodeURIComponent(invHeader + invRows);
+                    filename = "zoofy_inventory_summary.csv";
+                    break;
+
+                case '2':
+                    const salesHeader = ["Sale ID", "Date", "Product SKU", "Cases Sold", "Units Sold", "Price per Unit (₹)", "Total Revenue (₹)", "Buyer Shop Name", "Buyer Phone"].map(escapeCSV).join(",") + "\n";
+                    const salesRows = sales.map(s => {
+                        const date = new Date(s.timestamp || 0).toISOString().split('T')[0];
+                        return [
+                            s.id,
+                            date,
+                            s.productSku,
+                            s.casesSold,
+                            s.quantity,
+                            (parseFloat(s.pricePerUnit) || 0).toFixed(2),
+                            (parseFloat(s.totalRevenue) || 0).toFixed(2),
+                            s.buyerShopName,
+                            s.buyerPhone
+                        ].map(escapeCSV).join(",");
+                    }).join("\n");
+                    dataStr = "data:text/csv;charset=utf-8," + encodeURIComponent(salesHeader + salesRows);
+                    filename = "zoofy_sales_history.csv";
+                    break;
+                    
+                case '3':
+                    const batchHeader = ["Batch ID", "Date Manufactured", "Product SKU", "Cases Produced", "Units Produced"].map(escapeCSV).join(",") + "\n";
+                    const batchRows = batches.map(b => {
+                        const date = new Date(b.timestamp || 0).toISOString().split('T')[0];
+                        return [
+                            b.id,
+                            date,
+                            b.productSku,
+                            b.cases,
+                            b.units
+                        ].map(escapeCSV).join(",");
+                    }).join("\n");
+                    dataStr = "data:text/csv;charset=utf-8," + encodeURIComponent(batchHeader + batchRows);
+                    filename = "zoofy_manufacturing_history.csv";
+                    break;
+
+                case '4':
+                    const dataToExport = { inventory: products, sales: sales, batches: batches };
+                    dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToExport, null, 2));
+                    filename = "zoofy_full_data.json";
+                    break;
+
+                default:
+                    alert("Invalid choice. Export cancelled.");
+                    return;
+            }
+
+            downloadFile(dataStr, filename);
+            alert(`Exporting data to ${filename}... Check your downloads folder!`);
+        }
+
+        // --- INITIALIZATION ---
+        const initialProducts = loadProducts();
+        renderTable(initialProducts);
+        updateTotalSales(incomeFilter.value); 
+    </script>
+</body>
+</html>
